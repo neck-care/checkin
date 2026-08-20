@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" class=""><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>老高是身体的主人</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{--mint:#17b06b;--mint-soft:#e6f7ef;--red:#e5484d;--red-soft:#fdeaea;
+--gray:#9aa3ae;--gray-line:#e3e7ec;--bg:#f4f6f8;--card:#fff;--text:#1f2937;--sub:#6b7280;--blue:#3b82f6;--radius:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);
+max-width:520px;margin:0 auto;padding-bottom:86px;font-size:15px}
+header{background:linear-gradient(135deg,#0f9d68,#0ac07a);color:#fff;padding:20px 18px 18px;border-radius:0 0 26px 26px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+header h1{font-size:19px;font-weight:800;letter-spacing:.5px}
+header .sub{font-size:12px;opacity:.88;margin-top:4px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.btn{background:#fff;color:#0f9d68;border:none;border-radius:22px;padding:8px 16px;font-size:13px;font-weight:800;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.5)}
+.metrics{display:flex;gap:8px;margin-top:12px}
+.metric{flex:1;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 6px;text-align:center}
+.metric .n{font-size:18px;font-weight:800}
+.metric .l{font-size:11px;opacity:.92;margin-top:2px}
+nav{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;
+background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-top:1px solid var(--gray-line);z-index:10}
+nav button{flex:1;padding:12px 0 14px;border:none;background:none;font-size:14px;font-weight:600;color:var(--sub);cursor:pointer;position:relative}
+nav button.active{color:var(--mint)}
+nav button.active::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:6px;width:22px;height:3px;border-radius:2px;background:var(--mint)}
+main{padding:16px}
+section{display:none}section.active{display:block}
+.group{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05);border:1px solid var(--gray-line)}
+.group-title{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:800;margin-bottom:4px}
+.group-badge{font-size:11px;font-weight:700;padding:3px 11px;border-radius:20px;white-space:nowrap}
+.badge-wait{background:var(--gray-line);color:var(--sub)}
+.badge-ok{background:var(--mint-soft);color:var(--mint)}
+.badge-nok{background:var(--red-soft);color:var(--red)}
+.group-desc{font-size:12px;color:var(--sub);margin-bottom:12px}
+.item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #f1f3f6}
+.item:first-of-type{border-top:none}
+.item-label{display:flex;flex-direction:column;gap:2px}
+.item-label .name{font-size:15px;font-weight:700}
+.item-label .meta{font-size:12px;color:var(--sub)}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--gray-line);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;font-size:12px;color:var(--sub)}
+.dot.lit{background:var(--mint);border-color:var(--mint);color:#fff}
+.dot.sm{width:24px;height:24px;font-size:11px}
+.dot:active{transform:scale(.92)}
+.dot.yes{background:var(--red);border-color:var(--red);color:#fff}
+.tag{font-size:11px;padding:2px 9px;border-radius:10px;font-weight:700}
+.tag.ok{background:var(--mint-soft);color:var(--mint)}
+.tag.nok{background:var(--red-soft);color:var(--red)}
+.tag.wait{background:var(--gray-line);color:var(--sub)}
+.water-row{display:flex;gap:14px;margin:2px 0 4px}
+.switch{position:relative;width:52px;height:28px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--gray-line);border-radius:28px;transition:.2s}
+.slider::before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked+.slider{background:var(--mint)}
+.switch input:checked+.slider::before{transform:translateX(24px)}
+.phone-picker{display:flex;align-items:center;gap:8px;margin:12px 0}
+.phone-picker select{flex:1;padding:10px;border:1px solid var(--gray-line);border-radius:10px;font-size:15px;background:#fff}
+.phone-picker span{font-size:12px;color:var(--sub)}
+.phone-result{font-size:14px;font-weight:700;margin-top:6px}
+.hint-line{font-size:12px;color:var(--sub);margin-top:6px}
+#phoneStreakLine{font-size:12px;margin-top:8px;font-weight:700}
+.exer{background:var(--card);border-radius:12px;border:1px solid var(--gray-line);padding:13px 14px;margin-top:12px}
+.exer .name{font-size:15px;font-weight:800}
+.exer .muscle{font-size:12px;color:var(--sub);margin-top:2px}
+.exer-head{display:flex;align-items:center;justify-content:space-between}
+.undo{font-size:11px;color:var(--blue);cursor:pointer;border:none;background:none;padding:4px}
+.sets{display:flex;gap:8px;margin-top:11px}
+.set{flex:1;text-align:center;padding:8px 4px;border-radius:10px;background:#f6f8fa;border:1.5px dashed var(--gray-line);cursor:pointer;font-size:11px;color:var(--sub);transition:.15s}
+.set.done{background:var(--mint);border-color:var(--mint);color:#fff;border-style:solid;font-weight:800}
+.set:active{transform:scale(.95)}
+.set .num{display:block;font-size:15px;font-weight:800;margin-bottom:2px}
+.rest{text-align:center;margin-top:11px;padding:10px;border-radius:10px;background:#fff8e6;border:1px solid #f3dfad;font-size:13px;color:#8a6d1f;font-weight:800}
+.timer{display:flex;align-items:center;gap:10px;margin-top:11px}
+.time-btn{flex:1;padding:10px;border:none;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;color:#fff}
+.time-btn.start{background:var(--blue)}.time-btn.stop{background:var(--red)}.time-btn.complete{background:var(--mint)}
+.time-left{font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;min-width:84px;text-align:center}
+.time-left.active{color:var(--blue)}
+.time-left.done{color:var(--mint)}
+.rounds{display:flex;gap:8px;margin-top:11px}
+.round{width:30px;height:30px;border-radius:50%;border:2px solid var(--gray-line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--sub)}
+.round.done{background:var(--mint);border-color:var(--mint);color:#fff}
+.lock{opacity:.45;pointer-events:none;filter:grayscale(.5)}
+.modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
+.modal-mask.show{display:flex}
+.modal{background:#fff;border-radius:22px;max-width:340px;width:100%;padding:26px;text-align:center;animation:pop .3s ease}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.modal .emoji{font-size:46px}
+.modal h3{font-size:18px;margin:10px 0 8px}
+.modal p{font-size:14px;color:var(--sub);line-height:1.6}
+.modal .reward{display:inline-block;margin:14px 0;padding:8px 24px;border-radius:30px;background:linear-gradient(90deg,#f59e0b,#f97316);color:#fff;font-size:20px;font-weight:800}
+.modal .lst{font-size:12px;color:var(--sub);margin-top:6px}
+.modal button{margin-top:16px;padding:11px 32px;border:none;border-radius:30px;background:var(--mint);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.heatmap{display:flex;gap:2px;flex-wrap:wrap;margin-top:6px}
+.confetti{position:fixed;top:0;z-index:99;pointer-events:none;animation:confetti 1.1s linear forwards}
+@keyframes confetti{0%{transform:translateY(0);opacity:1}100%{transform:translateY(70vh);opacity:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>💪 老高是身体的主人</h1>
+  <div class="sub" id="todayLabel">今天是 2026-08-20（周四）· 每日0点自动重置</div>
+  <div class="toolbar">
+    <button class="btn ghost" onclick="showHeat()">🏳️ 目标热力图</button>
+    <button class="btn" onclick="exportXlsx()">⬇️ 导出数据</button>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="n" id="sHabit">1天</div><div class="l" id="lHabit">我有好习惯</div></div>
+    <div class="metric"><div class="n" id="sExercise">0天</div><div class="l" id="lExercise">我有好身体</div></div>
+  </div>
+</header>
+
+<main>
+  <section id="tab-habit" class="active">
+    <div class="group" id="grpMorning">
+      <div class="group-title"><span>☀️ 晨间例程</span><span class="group-badge badge-ok" id="bMorning">已完成</span></div>
+      <div class="group-desc">起床后第一时间完成，保持仪式感</div>
+      <div class="item"><div class="item-label"><span class="name">测量体重 ⚖️</span><span class="meta">只确认测量</span></div>
+        <label class="switch"><input type="checkbox" id="weigh"><span class="slider"></span></label></div>
+    </div>
+
+    <div class="group" id="grpGood">
+      <div class="group-title"><span>🌿 好习惯养成</span><span class="group-badge badge-ok" id="bGood">已完成</span></div>
+      <div class="group-desc">做了就点亮，持之以恒</div>
+      <div class="item"><div class="item-label"><span class="name">多喝水 💧</span><span class="meta">700ml/杯，≥2 杯达标</span></div>
+        <span class="tag ok" id="waterTag">已达标</span></div>
+      <div class="water-row" id="waterDots"><div class="dot lit">✓</div><div class="dot lit">✓</div><div class="dot">3</div></div>
+      <div class="item"><div class="item-label"><span class="name">吃维生素 💊</span><span class="meta">今天有吃就算打卡</span></div>
+        <label class="switch"><input type="checkbox" id="vit"><span class="slider"></span></label></div>
+    </div>
+
+    <div class="group" id="grpHabit">
+      <div class="group-title"><span>🚫 坏习惯抑制</span><span class="group-badge badge-ok" id="bHabit">已达标</span></div>
+      <div class="group-desc" style="color: var(--red);">此处默认未达标，点成绿色 = 今天确实做了身体的主人</div>
+      <div class="item"><div class="item-label"><span class="name">吃甜食 🍰</span><span class="meta">今天没吃 → 变绿</span></div><button class="dot lit" data-k="badSweet" onclick="tapBad(this)">✓</button></div>
+      <div class="item"><div class="item-label"><span class="name">喝饮料 🧋</span><span class="meta">今天没喝 → 变绿</span></div><button class="dot lit" data-k="badDrink" onclick="tapBad(this)">✓</button></div>
+      <div class="item"><div class="item-label"><span class="name">买小东西 🛍️</span><span class="meta">冲动消费/非必要小物件，没买 → 变绿</span></div><button class="dot lit" data-k="badBuy" onclick="tapBad(this)">✓</button></div>
+    </div>
+
+    <div class="group" id="grpPhone">
+      <div class="group-title"><span>📱 刷手机时长</span><span class="group-badge badge-ok" id="bPhone">今日达标</span></div>
+      <div class="group-desc" id="phoneGoalText">今日目标：≤ <b>6小时00分</b>（本周第 1 周 · 预设）</div>
+      <div class="phone-picker">
+        <select id="phH"><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option></select><span>小时</span>
+        <select id="phM"><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><span>分钟</span>
+        <button class="btn" onclick="savePhone()" style="background:var(--blue);color:#fff;border:none;padding:9px 14px;flex:none">录入</button>
+      </div>
+      <div class="phone-result" id="phoneRes" style="color: var(--mint);">今日录入：6小时00分 ✅ 达标</div>
+      <div class="hint-line" id="phoneGoalHint">当日 ≤ 今日目标 → 计入习惯整体全绿</div>
+      <div id="phoneStreakLine" style="color: var(--sub);">📱 连续 1 天达标，再 6 天领奖励</div>
+    </div>
+  </section>
+
+  <section id="tab-exercise">
+    <div class="group" id="grpOffice">
+      <div class="group-title"><span>💼 办公室臀腿（3×12）</span><span class="group-badge badge-ok" id="bOffice">已完成</span></div>
+      <div class="group-desc">同一时刻只能做一个动作 · 组间休息 30 秒 · 组可撤销</div>
+      <div class="exer"><div class="exer-head"><div><div class="name">坐姿弹力带抬腿</div><div class="muscle">股四头肌 · 3×12</div></div><button class="undo" onclick="undoOffice('oQuad')">撤销</button></div>
+        <div class="sets" id="oQuad" data-ex="oQuad"><div class="set done"><span class="num">✓</span>组</div><div class="set done"><span class="num">✓</span>组</div><div class="set done"><span class="num">✓</span>组</div></div><div class="rest" id="rest-oQuad" style="display:none">休息中 <b>30s</b>，即将进入下一组…</div></div>
+      <div class="exer"><div class="exer-head"><div><div class="name">坐姿弹力带勾腿</div><div class="muscle">腘绳肌 · 3×12</div></div><button class="undo" onclick="undoOffice('oHam')">撤销</button></div>
+        <div class="sets" id="oHam" data-ex="oHam"><div class="set done"><span class="num">✓</span>组</div><div class="set done"><span class="num">✓</span>组</div><div class="set done"><span class="num">✓</span>组</div></div><div class="rest" id="rest-oHam" style="display:none">休息中 <b>30s</b>，即将进入下一组…</div></div>
+      <div class="exer"><div class="exer-head"><div><div class="name">螃蟹步</div><div class="muscle">臀大肌 · 3×12</div></div><button class="undo" onclick="undoOffice('oCrab')">撤销</button></div>
+        <div class="sets" id="oCrab" data-ex="oCrab"><div class="set done"><span class="num">✓</span>组</div><div class="set done"><span class="num">✓</span>组</div><div class="set done"><span class="num">✓</span>组</div></div><div class="rest" id="rest-oCrab" style="display:none">休息中 <b>30s</b>，即将进入下一组…</div></div>
+    </div>
+
+    <div class="group" id="grpPelvic">
+      <div class="group-title"><span>🏠 家里盆底肌放松</span><span class="group-badge badge-wait" id="bPelvic">未完成</span></div>
+      <div class="group-desc">点开始倒计时，到点自动绿 · 同一时刻只能做一个动作</div>
+
+      <div class="exer"><div class="exer-head"><div><div class="name">泡沫轴松解大腿内侧 <span class="dot lit sm" data-k="pAx">✓</span></div><div class="muscle">2 分钟</div></div></div>
+        <div class="timer"><span class="time-left" id="t-pAx">02:00</span><button class="time-btn start" data-ex="pAx" onclick="pelvicTimer('pAx',120,'ax')">开始</button></div></div>
+      <div class="exer"><div class="exer-head"><div><div class="name">泡沫轴松解臀大肌 <span class="dot lit sm" data-k="pFx">✓</span></div><div class="muscle">2 分钟</div></div></div>
+        <div class="timer"><span class="time-left" id="t-pFx">02:00</span><button class="time-btn start" data-ex="pFx" onclick="pelvicTimer('pFx',120,'fx')">开始</button></div></div>
+      <div class="exer"><div class="exer-head"><div><div class="name">坐瑜伽球放松盆底肌</div><div class="muscle">2 分钟 × 3 次，组间 30 秒</div></div></div>
+        <div class="rounds" id="ballRounds"><div class="round">1</div><div class="round">2</div><div class="round">3</div></div>
+        <div class="timer"><span class="time-left" id="t-pBall">02:00</span><button class="time-btn start" id="ballStart" data-ex="pBall" onclick="pelvicBall()">开始</button></div></div>
+      <div class="exer"><div class="exer-head"><div><div class="name">婴儿式拉伸 <span class="dot lit sm" data-k="pBaby">✓</span></div><div class="muscle">1 分钟</div></div></div>
+        <div class="timer"><span class="time-left" id="t-pBaby">01:00</span><button class="time-btn start" data-ex="pBaby" onclick="pelvicTimer('pBaby',60,'baby')">开始</button></div></div>
+      <div class="exer"><div class="exer-head"><div><div class="name">青蛙趴 <span class="dot sm" data-k="pFrog"></span></div><div class="muscle">1 分钟</div></div></div>
+        <div class="timer"><span class="time-left" id="t-pFrog">01:00</span><button class="time-btn start" data-ex="pFrog" onclick="pelvicTimer('pFrog',60,'frog')">开始</button></div></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button id="nav-habit" class="active" onclick="switchTab('habit')">🍀 习惯</button>
+  <button id="nav-exercise" onclick="switchTab('exercise')">🏋️ 锻炼</button>
+</nav>
+
+<div class="modal-mask" id="modal-heat">
+  <div class="modal">
+    <div class="emoji">🏳️</div><h3>目标热力图</h3>
+    <div class="heatmap" id="heatmap"><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-04-17"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-04-18"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-04-19"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-04-20"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-04-21"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-04-22"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-04-23"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-04-24"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-04-25"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-04-26"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-04-27"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-04-28"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-04-29"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-04-30"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-01"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-02"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-03"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-04"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-05"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-06"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-07"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-08"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-09"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-10"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-11"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-12"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-13"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-14"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-15"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-16"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-17"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-18"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-19"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-20"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-21"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-22"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-23"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-24"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-25"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-26"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-27"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-28"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-29"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-30"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-05-31"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-01"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-02"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-03"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-04"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-05"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-06"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-07"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-08"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-09"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-10"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-11"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-12"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-13"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-14"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-15"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-16"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-17"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-18"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-19"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-20"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-21"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-22"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-23"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-24"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-25"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-26"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-27"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-28"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-29"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-06-30"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-01"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-02"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-03"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-04"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-05"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-06"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-07"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-08"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-09"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-10"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-11"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-12"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-13"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-14"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-15"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-16"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-17"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-18"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-19"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-20"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-21"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-22"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-23"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-24"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-25"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-26"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-27"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-28"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-29"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-30"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-07-31"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-01"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-02"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-03"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-04"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-05"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-06"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-07"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-08"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-09"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-10"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-11"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-12"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-13"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-14"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-15"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-16"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-17"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-18"></div><div style="width:14px;height:14px;border-radius:4px;background:#ffffff;border:1px solid #e5e7eb" title="2026-08-19"></div><div style="width:14px;height:14px;border-radius:4px;background:transparent;border:1.5px dashed #9ca3af" title="2026-08-20"></div></div>
+    <div style="font-size:11px;color:var(--sub);margin:10px 0 4px;text-align:left">
+      <div style="display:flex;align-items:center;gap:6px;margin:2px 0"><span style="width:14px;height:14px;border-radius:4px;background:#17b06b;display:inline-block"></span>两整体都完成</div>
+      <div style="display:flex;align-items:center;gap:6px;margin:2px 0"><span style="width:14px;height:14px;border-radius:4px;background:#3b82f6;display:inline-block"></span>只完成一项</div>
+      <div style="display:flex;align-items:center;gap:6px;margin:2px 0"><span style="width:14px;height:14px;border-radius:4px;background:#ff9a9e;display:inline-block"></span>有打卡未达标</div>
+      <div style="display:flex;align-items:center;gap:6px;margin:2px 0"><span style="width:14px;height:14px;border-radius:4px;background:#fff;border:1px solid #e5e7eb;display:inline-block"></span>未打卡</div>
+      <div style="display:flex;align-items:center;gap:6px;margin:2px 0"><span style="width:14px;height:14px;border-radius:4px;border:1.5px dashed #9ca3af;display:inline-block"></span>今日</div>
+    </div>
+    <button onclick="closeModal('modal-heat')">关闭</button>
+  </div>
+</div>
+
+<div class="modal-mask" id="modal-reward">
+  <div class="modal">
+    <div class="emoji">🎉</div>
+    <h3 id="rewardTitle">刷手机连续 7 天达标！</h3>
+    <p>这一整周你都管住了手机，太棒了 👇</p>
+    <div class="reward">老公奖励 💰100元</div>
+    <p class="lst">凭本页面截图找老公领取 · 已奖励第 <b id="rewardWeek">1</b> 周</p>
+    <button onclick="dismissReward()">太棒了！</button>
+  </div>
+</div>
+
+<script>
+/* ================== 数据层 ================== */
+const KEY='swj_checkin_v3';
+let STORE=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})();
+function save(){localStorage.setItem(KEY,JSON.stringify(STORE))}
+
+function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const TODAY=dateKey(new Date());
+const WD=['日','一','二','三','四','五','六'];
+function dayName(dk){return WD[new Date(dk+'T00:00:00').getDay()]}
+
+if(!STORE.startDate){STORE.startDate=TODAY;save()}
+if(!STORE.rewardedWeeks)STORE.rewardedWeeks=[];
+const START=new Date(STORE.startDate+'T00:00:00');
+function nowMs(){return new Date().getTime()}
+function weekIndexOfOrToday(dk){const t=dk==null?nowMs():new Date(dk+'T00:00:00').getTime();return Math.floor(Math.floor((t-START.getTime())/86400000)/7)}
+function todayWeek(){return weekIndexOfOrToday(null)}
+const WEEK_GOALS=[360,315,285];
+function goalForWeek(wi){if(wi<0)wi=0;if(wi<3)return WEEK_GOALS[wi];return STORE.customGoal||285}
+function curGoal(){return goalForWeek(todayWeek())}
+function fmtMin(m){return Math.floor(m/60)+'小时'+String(Math.round(m%60)).padStart(2,'0')+'分'}
+
+function dayData(dk){if(!STORE[dk])STORE[dk]={weigh:false,water:0,vit:false,badSweet:false,badDrink:false,badBuy:false,
+phoneH:null,phoneM:null,oQuad:0,oHam:0,oCrab:0,pAx:false,pFx:false,pBall:0,pBaby:false,pFrog:false};return STORE[dk]}
+
+/* ================== 达标判断 ================== */
+function phoneOkFor(dk){const d=STORE[dk];if(!d||d.phoneH==null)return false;
+  const mins=d.phoneH*60+(d.phoneM||0);return mins<=goalForWeek(weekIndexOfOrToday(dk))}
+function habitFullGreen(dk){const d=STORE[dk];if(!d)return false;
+  return d.weigh&&d.water>=2&&d.vit&&d.badSweet&&d.badDrink&&d.badBuy&&phoneOkFor(dk)}
+function exerciseFullGreen(dk){const d=STORE[dk];if(!d)return false;
+  return d.oQuad>=3&&d.oHam>=3&&d.oCrab>=3&&d.pAx&&d.pFx&&d.pBall>=3&&d.pBaby&&d.pFrog}
+function streak(fn){let c=0,d=new Date();for(let i=0;i<900;i++){const k=dateKey(d);if(fn(k)){c++;d=new Date(d.getTime()-86400000)}else break}return c}
+function phoneStreak(){return streak(phoneOkFor)}
+
+/* ================== 全局活动锁 ================== */
+let activeEx=null;
+function isLocked(id){return activeEx!==null&&activeEx!==id}
+function setEx(id){if(activeEx===null)activeEx=id;renderEx()}
+function freeEx(){activeEx=null;renderEx()}
+function renderEx(){
+  document.querySelectorAll('[data-ex]').forEach(el=>{
+    const id=el.getAttribute('data-ex');
+    el.classList.toggle('lock',activeEx!==null && id!==activeEx);
+  });
+}
+
+/* ================== 渲染 ================== */
+const $=id=>document.getElementById(id);
+$('todayLabel').textContent='今天是 '+TODAY+'（周'+dayName(TODAY)+'）· 每日0点自动重置';
+
+const hSel=$('phH'),mSel=$('phM');
+for(let i=0;i<=24;i++)hSel.add(new Option(String(i).padStart(2,'0'),String(i).padStart(2,'0')));
+for(let i=0;i<60;i+=5)mSel.add(new Option(String(i).padStart(2,'0'),String(i).padStart(2,'0')));
+
+$('weigh').addEventListener('change',e=>{dayData(TODAY).weigh=e.target.checked;save();renderAll()});
+$('vit').addEventListener('change',e=>{dayData(TODAY).vit=e.target.checked;save();renderAll()});
+
+function renderAll(){
+  const d=dayData(TODAY);
+  $('weigh').checked=d.weigh;
+  setBadge('bMorning',d.weigh?'已完成':'未完成',d.weigh?'badge-ok':'badge-wait');
+  $('vit').checked=d.vit;
+  renderDots();
+  const w=d.water;const waterOk=w>=2;
+  const wt=$('waterTag');wt.className='tag '+(w===0?'wait':(waterOk?'ok':'nok'));wt.textContent=w===0?'未喝水':(waterOk?'已达标':'还差'+(2-w)+'杯');
+  setBadge('bGood',(waterOk&&d.vit)?'已完成':'未完成',(waterOk&&d.vit)?'badge-ok':'badge-wait');
+  ['badSweet','badDrink','badBuy'].forEach(k=>refreshBad(k));
+  const badOk=d.badSweet&&d.badDrink&&d.badBuy;
+  setBadge('bHabit',badOk?'已达标':'未完成',badOk?'badge-ok':'badge-wait');
+  $('phoneGoalText').innerHTML='今日目标：≤ <b>'+fmtMin(curGoal())+'</b>（本周第 '+(todayWeek()+1)+' 周'+(todayWeek()<3?' · 预设':'')+'）';
+  if(d.phoneH!=null){hSel.value=String(d.phoneH).padStart(2,'0');if(d.phoneM!=null)mSel.value=String(d.phoneM).padStart(2,'0')}
+  phoneRender();
+  renderSets('oQuad',d.oQuad);renderSets('oHam',d.oHam);renderSets('oCrab',d.oCrab);
+  const offOk=d.oQuad>=3&&d.oHam>=3&&d.oCrab>=3;
+  setBadge('bOffice',offOk?'已完成':'未完成',offOk?'badge-ok':'badge-wait');
+  setDot('pAx',d.pAx);setDot('pFx',d.pFx);setDot('pBaby',d.pBaby);setDot('pFrog',d.pFrog);renderBallRounds();
+  const peg=d.pAx&&d.pFx&&d.pBall>=3&&d.pBaby&&d.pFrog;
+  setBadge('bPelvic',peg?'已完成':'未完成',peg?'badge-ok':'badge-wait');
+  // 顶部两指标：我有好习惯X天 / 我有好身体X天
+  $('sHabit').textContent=streak(habitFullGreen)+'天';
+  $('sExercise').textContent=streak(exerciseFullGreen)+'天';
+  renderEx();
+  checkReward();
+  if(habitFullGreen(TODAY)&&exerciseFullGreen(TODAY)&&STORE._c!==TODAY){STORE._c=TODAY;save();confetti()}
+}
+function refreshBad(k){const d=dayData(TODAY);document.querySelectorAll(`.dot[data-k="${k}"]`).forEach(e=>{e.classList.toggle('lit',d[k]);e.classList.toggle('yes',!d[k]);e.textContent=d[k]?'✓':'✕'})}
+function setBadge(id,txt,cls){const b=$(id);b.textContent=txt;b.className='group-badge '+cls}
+function setDot(k,val){document.querySelectorAll(`.dot[data-k="${k}"]`).forEach(e=>{e.classList.toggle('lit',val);e.textContent=val?'✓':''})}
+function renderDots(){const d=dayData(TODAY);const b=$('waterDots');b.innerHTML='';
+  for(let i=0;i<3;i++){const c=document.createElement('div');c.className='dot';c.classList.toggle('lit',d.water>i);c.textContent=d.water>i?'✓':(i+1);
+    c.onclick=()=>{const dd=dayData(TODAY);dd.water=(dd.water===i+1)?i:i+1;save();renderAll()};b.appendChild(c)}}
+function tapBad(elm){const k=elm.dataset.k;const d=dayData(TODAY);d[k]=!d[k];save();renderAll()}
+
+function savePhone(){const d=dayData(TODAY);d.phoneH=+hSel.value;d.phoneM=+mSel.value;save();renderAll()}
+function phoneRender(){
+  const d=dayData(TODAY);const res=$('phoneRes');
+  if(d.phoneH==null){res.textContent='今日尚未录入';res.style.color='var(--text)';$('bPhone').className='group-badge badge-wait';$('bPhone').textContent='待录入';}
+  else{const mins=d.phoneH*60+d.phoneM;const ok=mins<=curGoal();
+    res.textContent='今日录入：'+fmtMin(mins)+(ok?' ✅ 达标':'（超时）');res.style.color=ok?'var(--mint)':'var(--red)';
+    $('bPhone').className='group-badge '+(ok?'badge-ok':'badge-nok');$('bPhone').textContent=ok?'今日达标':'超标';}
+  const ps=phoneStreak();
+  const line=$('phoneStreakLine');line.textContent='📱 连续 '+ps+' 天达标'+(ps>=7?'（已满一周！）':'，再 '+(7-(ps%7||7))+' 天领奖励');
+  line.style.color=ps>=7?'var(--mint)':'var(--sub)';
+}
+
+/* ===== 办公动作（互斥） ===== */
+function renderSets(k,n){const b=$(k);b.innerHTML='';
+  for(let i=0;i<3;i++){const r=document.createElement('div');r.className='set';r.classList.toggle('done',n>i);
+    r.innerHTML='<span class="num">'+(n>i?'✓':(i+1))+'</span>组';r.onclick=()=>completeSet(k,i);b.appendChild(r)}}
+function completeSet(k,idx){const d=dayData(TODAY);
+  if(isLocked(k))return;
+  if(activeEx===null&&d[k]===0)setEx(k);
+  if(d[k]>idx)return;d[k]=idx+1;save();
+  if(d[k]>=3){if(activeEx===k)freeEx();vibrate();confetti();}
+  else startRest(k);
+  renderAll();}
+const restT={};
+function startRest(k){const r=$('rest-'+k);r.style.display='block';let s=30;const b=r.querySelector('b');b.textContent='30s';
+  clearInterval(restT[k]);restT[k]=setInterval(()=>{s--;b.textContent=s+'s';if(s<=0){clearInterval(restT[k]);r.style.display='none';vibrate()}},1000)}
+function undoOffice(k){const d=dayData(TODAY);
+  if(d[k]>0){d[k]--;clearInterval(restT[k]);$('rest-'+k).style.display='none';if(d[k]===0&&activeEx===k)freeEx();save();renderAll()}}
+
+/* ===== 盆底肌（互斥） ===== */
+const timers={};
+function fmtSec(s){s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function pelvicTimer(key,sec,mode){const dispEl=$('t-'+key);const btn=dispEl.nextElementSibling;
+  if(timers[key]){ // 停止
+    clearInterval(timers[key]);delete timers[key];if(activeEx===key)freeEx();
+    btn.textContent='开始';btn.className='time-btn start';dispEl.classList.remove('active');dispEl.classList.remove('done');return;}
+  if(isLocked(key))return;
+  let left=sec;dispEl.textContent=fmtSec(left);dispEl.classList.add('active');btn.textContent='⏹ 停止';btn.className='time-btn stop';
+  setEx(key);
+  timers[key]=setInterval(()=>{left--;dispEl.textContent=fmtSec(left);
+    if(left<=0){clearInterval(timers[key]);delete timers[key];
+      const d=dayData(TODAY);
+      if(mode==='ax')d.pAx=1;else if(mode==='fx')d.pFx=1;else if(mode==='baby')d.pBaby=1;else if(mode==='frog')d.pFrog=1;
+      if(activeEx===key)freeEx();
+      dispEl.textContent=fmtSec(sec);dispEl.classList.remove('active');dispEl.classList.add('done');
+      btn.textContent='✅ 完成';btn.className='time-btn complete';save();vibrate();renderAll()}},1000)}
+function renderBallRounds(){const d=dayData(TODAY);const b=$('ballRounds');b.innerHTML='';
+  for(let i=0;i<3;i++){const r=document.createElement('div');r.className='round';r.classList.toggle('done',d.pBall>i);r.textContent=d.pBall>i?'✓':(i+1);b.appendChild(r)}}
+function computedNextRound(d){return Math.min(d.pBall,2)}
+function pelvicBall(){const disp=$('t-pBall'),btn=$('ballStart');
+  if(ballFlow){ clearInterval(ballFlow);ballFlow=null;if(activeEx==='pBall')freeEx();
+    disp.classList.remove('active');btn.textContent='开始';btn.className='time-btn start';return;}
+  if(isLocked('pBall'))return;
+  setEx('pBall');runBall(computedNextRound(dayData(TODAY)))}
+function runBall(round){const d=dayData(TODAY),disp=$('t-pBall'),btn=$('ballStart');
+  if(round>=3){if(activeEx==='pBall')freeEx();save();renderAll();return}
+  let left=120,resting=false;
+  disp.textContent=fmtSec(left);disp.classList.add('active');btn.textContent='⏹ 停止';btn.className='time-btn stop';
+  ballFlow=setInterval(()=>{
+    if(resting){disp.textContent='⏳ '+fmtSec(left);left--;if(left<=0){resting=false;left=120;disp.textContent=fmtSec(left)}}
+    else{disp.textContent=fmtSec(left);left--;
+      if(left<=0){d.pBall=round+1;save();
+        if(round+1<3){resting=true;left=30;vibrate()}
+        else{clearInterval(ballFlow);ballFlow=null;if(activeEx==='pBall')freeEx();
+          disp.textContent=fmtSec(120);disp.classList.remove('active');disp.classList.add('done');
+          btn.textContent='✅ 完成';btn.className='time-btn complete';vibrate();renderAll();return}
+      }}
+  },1000)}
+function vibrate(){try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+function confetti(){const colors=['#17b06b','#f59e0b','#3b82f6','#e5484d','#f97316'];
+  for(let i=0;i<36;i++){const c=document.createElement('div');c.className='confetti';c.style.cssText='position:fixed;top:0;left:'+Math.random()*100+'vw;width:8px;height:14px;background:'+colors[i%5]+';animation:confetti 1.1s linear forwards';document.body.appendChild(c);setTimeout(()=>c.remove(),1500)}}
+
+/* ===== 奖励彩蛋 ===== */
+function checkReward(){const ps=phoneStreak();const wk=todayWeek();
+  if(ps>=7&&wk<3&&!STORE.rewardedWeeks.includes(wk)){STORE.rewardedWeeks.push(wk);save();
+    $('rewardWeek').textContent=wk+1;$('modal-reward').classList.add('show')}}
+function dismissReward(){$('modal-reward').classList.remove('show')}
+
+/* ===== 热力图 ===== */
+function showHeat(){const b=$('heatmap');b.innerHTML='';const d=new Date();
+  let cells=[];
+  for(let i=0;i<126;i++){const t=new Date(d);t.setDate(t.getDate()-i);const k=dateKey(t);const st=STORE[k];
+    let bg='#ffffff',bd='1px solid #e5e7eb'; // 默认：未打卡=白
+    if(k===TODAY){bg='transparent';bd='1.5px dashed #9ca3af';} // 当日=无色(虚线)
+    else if(st){const h=habitFullGreen(k),e=exerciseFullGreen(k);
+      if(h&&e){bg='#17b06b';bd='1px solid #17b06b';}            // 双整体全绿=绿
+      else if(h||e){bg='#3b82f6';bd='1px solid #3b82f6';}       // 单整体全绿=蓝
+      else{bg='#ff9a9e';bd='1px solid #ff9a9e';}                // 有打卡未达标=浅红}
+    }
+    cells.push('<div style="width:14px;height:14px;border-radius:4px;background:'+bg+';border:'+bd+'" title="'+k+'"></div>')}
+  b.innerHTML=cells.reverse().join('');$('modal-heat').classList.add('show')}
+
+/* ===== tab ===== */
+function switchTab(t){document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));$('tab-'+t).classList.add('active');
+  $('nav-habit').classList.toggle('active',t==='habit');$('nav-exercise').classList.toggle('active',t==='exercise')}
+function closeModal(id){$(id).classList.remove('show')}
+
+/* ===== 导出 ===== */
+function exportXlsx(){
+  if(typeof XLSX==='undefined'){alert('Excel库加载失败，请检查网络后重试（需要连网才能导出xlsx）');return}
+  const rows=[['日期','星期','晨称重','喝水(杯)','喝水达标','吃维生素','没吃甜食','没喝饮料','没买小东西','刷手机(分钟)','当日目标(分)','刷手机达标','习惯整体达标','股四头肌组','腘绳肌组','臀大肌组','办公室达标','泡沫轴大腿','泡沫轴臀大','瑜伽球次数','婴儿式','青蛙趴','盆底肌达标','锻炼整体达标']];
+  const d=new Date();
+  for(let i=60;i>=0;i--){const t=new Date(d);t.setDate(t.getDate()-i);const k=dateKey(t);const st=STORE[k];
+    if(!st)continue;
+    const wk=weekIndexOfOrToday(k),goal=goalForWeek(wk);
+    const phm=(st.phoneH==null)?'':(st.phoneH*60+(st.phoneM||0));
+    const phOk=st.phoneH!=null?((st.phoneH*60+(st.phoneM||0))<=goal?'达标':(st.phoneH*60+(st.phoneM||0))+'分/超标'):'未录入';
+    rows.push([k,'周'+dayName(k),st.weigh?'✓':'',st.water,st.water>=2?'是':'否',st.vit?'✓':'',st.badSweet?'✓':'',st.badDrink?'✓':'',st.badBuy?'✓':'',phm,goal,phOk,habitFullGreen(k)?'是':'否',st.oQuad,st.oHam,st.oCrab,(st.oQuad>=3&&st.oHam>=3&&st.oCrab>=3)?'是':'否',st.pAx?'✓':'',st.pFx?'✓':'',st.pBall,st.pBaby?'✓':'',st.pFrog?'✓':'',(st.pAx&&st.pFx&&st.pBall>=3&&st.pBaby&&st.pFrog)?'是':'否',exerciseFullGreen(k)?'是':'否'])}
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'打卡数据');
+  XLSX.writeFile(wb,'老高身体主人打卡_'+TODAY+'.xlsx');
+}
+
+renderAll();
+</script>
+</body>
+</html>
+
