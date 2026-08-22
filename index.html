@@ -252,6 +252,7 @@ function phoneStreak(){return streak(phoneOkFor)}
 
 /* ================== 全局活动锁 ================== */
 let activeEx=null;
+let ballFlow=null;
 function isLocked(id){return activeEx!==null&&activeEx!==id}
 function setEx(id){if(activeEx===null)activeEx=id;renderEx()}
 function freeEx(){activeEx=null;renderEx()}
@@ -357,7 +358,7 @@ function pelvicTimer(key,sec,mode){const dispEl=$('t-'+key);const btn=dispEl.nex
       btn.textContent='✅ 完成';btn.className='time-btn complete';save();vibrate();renderAll()}},1000)}
 function renderBallRounds(){const d=dayData(TODAY);const b=$('ballRounds');b.innerHTML='';
   for(let i=0;i<3;i++){const r=document.createElement('div');r.className='round';r.classList.toggle('done',d.pBall>i);r.textContent=d.pBall>i?'✓':(i+1);b.appendChild(r)}}
-function computedNextRound(d){return Math.min(d.pBall,2)}
+function computedNextRound(d){return Math.min(d.pBall,3)}
 function pelvicBall(){const disp=$('t-pBall'),btn=$('ballStart');
   if(ballFlow){ clearInterval(ballFlow);ballFlow=null;if(activeEx==='pBall')freeEx();
     disp.classList.remove('active');btn.textContent='开始';btn.className='time-btn start';return;}
